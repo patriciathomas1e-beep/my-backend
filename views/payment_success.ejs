@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Payment Success</title>
+<style>
+body { font-family: Arial; display: flex; justify-content: center;
+align-items: center; min-height: 100vh; background: #10b981; }
+.card { background: white; padding: 3rem; border-radius: 16px; text-align: center; }
+h1 { color: #10b981; font-size: 2rem; margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<div class="card">
+<h1>✅ Payment Successful!</h1>
+<p>Order #<%= order.orderId %></p>
+<p>Total: $<%= order.total %></p>
+<p>Thank you for your order!</p>
+</div>
+</body>
+</html>

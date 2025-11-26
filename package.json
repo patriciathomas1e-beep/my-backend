@@ -1,0 +1,15 @@
+{
+"name": "restaurant-flutterwave",
+"version": "1.0.0",
+"description": "Restaurant ordering system with Flutterwave payment",
+"main": "server.js",
+"scripts": {
+"start": "node server.js"
+},
+"dependencies": {
+"express": "^4.18.2",
+"axios": "^1.6.0",
+"body-parser": "^1.20.2",
+"ejs": "^3.1.9"
+}
+}

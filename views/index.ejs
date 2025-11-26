@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant Menu - Order Online</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f9fafb; color: #1f2937; }
+header { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); color: white; padding: 2rem; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+.subtitle { font-size: 1.1rem; opacity: 0.95; }
+.container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+.category-section { margin-bottom: 3rem; }
+.category-title { font-size: 2rem; color: #111827; margin-bottom: 1.5rem; padding-bottom: 0.5rem; border-bottom: 3px solid #ff6b6b; display: inline-block; text-transform: capitalize; }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+.menu-item { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.menu-item:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+.item-image { width: 100%; height: 200px; object-fit: cover; }
+.item-content { padding: 1.25rem; }
+.item-name { font-size: 1.4rem; font-weight: 600; color: #111827; margin-bottom: 0.5rem; }
+.item-description { color: #6b7280; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5; }
+.item-footer { display: flex; justify-content: space-between; align-items: center; }
+.item-price { font-size: 1.5rem; font-weight: 700; color: #ff6b6b; }
+.add-to-cart-btn { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: transform 0.2s ease; }
+.add-to-cart-btn:hover { transform: scale(1.05); }
+.cart-icon { position: fixed; top: 20px; right: 20px; background: #ff6b6b; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s; font-size: 1.5rem; }
+.cart-icon:hover { transform: scale(1.1); }
+.cart-badge { position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; width: 25px; height: 25px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; }
+.cart-sidebar { position: fixed; top: 0; right: -450px; width: 450px; height: 100vh; background: white; box-shadow: -4px 0 20px rgba(0,0,0,0.3); transition: right 0.3s ease; z-index: 1001; display: flex; flex-direction: column; }
+.cart-sidebar.open { right: 0; }
+.cart-header { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); color: white; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+.cart-header h2 { font-size: 1.5rem; }
+.close-cart { background: none; border: none; color: white; font-size: 2rem; cursor: pointer; line-height: 1; }
+.close-cart:hover { opacity: 0.8; }
+.cart-items { flex: 1; overflow-y: auto; padding: 1rem; }
+.cart-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid #e5e7eb; gap: 1rem; }
+.cart-item-info { flex: 1; }
+.cart-item-name { font-weight: 600; margin-bottom: 0.25rem; font-size: 1.1rem; }
+.cart-item-price { color: #ff6b6b; font-weight: 600; }
+.cart-item-actions { display: flex; align-items: center; gap: 0.5rem; }
+.quantity-btn { background: #ff6b6b; color: white; border: none; width: 32px; height: 32px; border-radius: 5px; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
+.quantity-btn:hover { background: #ee5a6f; }
+.quantity { font-weight: 700; min-width: 30px; text-align: center; font-size: 1.1rem; }
+.remove-btn { background: #ef4444; color: white; border: none; padding: 0.5rem 0.75rem; border-radius: 5px; cursor: pointer; margin-left: 0.5rem; }
+.remove-btn:hover { background: #dc2626; }
+.cart-footer { padding: 1.5rem; border-top: 2px solid #e5e7eb; background: #f9fafb; }
+.cart-total { display: flex; justify-content: space-between; font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; color: #111827; }
+.checkout-btn { width: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; padding: 1rem; border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: opacity 0.3s; }
+.checkout-btn:hover:not(:disabled) { opacity: 0.9; }
+.checkout-btn:disabled { background: #d1d5db; cursor: not-allowed; }
+.empty-cart { text-align: center; padding: 3rem 1rem; color: #6b7280; }
+.empty-cart-icon { font-size: 4rem; margin-top: 1rem; }
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; }
+.modal.open { display: flex; }
+.modal-content { background: white; padding: 2rem; border-radius: 12px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto; }
+.modal-title { font-size: 1.8rem; margin-bottom: 1.5rem; color: #111827; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #374151; }
+.form-group input, .form-group textarea, .form-group select { width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+.form-group textarea { resize: vertical; min-height: 80px; }
+.form-actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+.form-actions button { flex: 1; padding: 1rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 1rem; }
+.cancel-btn { background: #e5e7eb; color: #374151; }
+.cancel-btn:hover { background: #d1d5db; }
+.submit-order-btn { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; }
+.submit-order-btn:hover { opacity: 0.9; }
+@keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.notification { position: fixed; top: 100px; right: 20px; background: #10b981; color: white; padding: 1rem 1.5rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 9999; animation: slideIn 0.3s ease; }
+@media (max-width: 768px) { .cart-sidebar { width: 100%; right: -100%; } .menu-grid { grid-template-columns: 1fr; } h1 { font-size: 1.8rem; } }
+</style>
+</head>
+<body>
+<header>
+<h1>🍽️ Delicious Restaurant</h1>
+<p class="subtitle">Order your favorite dishes with secure Flutterwave payment</p>
+</header>
+
+<div class="cart-icon" onclick="toggleCart()">
+🛒
+<span class="cart-badge" id="cart-badge">0</span>
+</div>
+
+<div class="container">
+<% for (const [category, items] of Object.entries(menu)) { %>
+<div class="category-section">
+<h2 class="category-title"><%= category.replace('_', ' ') %></h2>
+<div class="menu-grid">
+<% items.forEach(item => { %>
+<div class="menu-item">
+<img src="<%= item.image %>" alt="<%= item.name %>" class="item-image">
+<div class="item-content">
+<h3 class="item-name"><%= item.name %></h3>
+<p class="item-description"><%= item.description %></p>
+<div class="item-footer">
+<span class="item-price">$<%= item.price.toFixed(2) %></span>
+<button class="add-to-cart-btn" onclick='addToCart(<%= JSON.stringify(item) %>)'>Add to Cart</button>
+</div>
+</div>
+</div>
+<% }); %>
+</div>
+</div>
+<% } %>
+</div>
+
+<div class="cart-sidebar" id="cart-sidebar">
+<div class="cart-header">
+<h2>Your Order</h2>
+<button class="close-cart" onclick="toggleCart()">✕</button>
+</div>
+<div class="cart-items" id="cart-items">
+<div class="empty-cart"><p>Your cart is empty</p><div class="empty-cart-icon">🛒</div></div>
+</div>
+<div class="cart-footer">
+<div class="cart-total"><span>Total:</span><span id="cart-total">$0.00</span></div>
+<button class="checkout-btn" onclick="openCheckout()" id="checkout-btn" disabled>💳 Proceed to Payment</button>
+</div>
+</div>
+
+<div class="modal" id="checkout-modal">
+<div class="modal-content">
+<h2 class="modal-title">Complete Your Order</h2>
+<form id="checkout-form">
+<div class="form-group">
+<label>Full Name *</label>
+<input type="text" name="name" required placeholder="John Doe">
+</div>
+<div class="form-group">
+<label>Phone Number *</label>
+<input type="tel" name="phone" required placeholder="+234 801 234 5678">
+</div>
+<div class="form-group">
+<label>Email *</label>
+<input type="email" name="email" required placeholder="john@example.com">
+</div>
+<div class="form-group">
+<label>Order Type *</label>
+<select name="orderType" id="order-type" onchange="toggleAddress()">
+<option value="delivery">Delivery</option>
+<option value="pickup">Pickup</option>
+</select>
+</div>
+<div class="form-group" id="address-group">
+<label>Delivery Address *</label>
+<textarea name="address" id="address" required placeholder="123 Main Street, Lagos"></textarea>
+</div>
+<div class="form-group">
+<label>Special Instructions</label>
+<textarea name="instructions" placeholder="Any special requests? (optional)"></textarea>
+</div>
+<div class="form-actions">
+<button type="button" class="cancel-btn" onclick="closeCheckout()">Cancel</button>
+<button type="submit" class="submit-order-btn">Pay with Flutterwave 💳</button>
+</div>
+</form>
+</div>
+</div>
+
+<script>
+let cart = [];
+
+function addToCart(item) {
+const existingItem = cart.find(i => i.id === item.id);
+if (existingItem) {
+existingItem.quantity++;
+} else {
+cart.push({...item, quantity: 1});
+}
+updateCart();
+showNotification(`${item.name} added to cart!`);
+}
+
+function removeFromCart(itemId) {
+cart = cart.filter(item => item.id !== itemId);
+updateCart();
+}
+
+function updateQuantity(itemId, change) {
+const item = cart.find(i => i.id === itemId);
+if (item) {
+item.quantity += change;
+if (item.quantity <= 0) {
+removeFromCart(itemId);
+} else {
+updateCart();
+}
+}
+}
+
+function updateCart() {
+const cartItems = document.getElementById('cart-items');
+const cartBadge = document.getElementById('cart-badge');
+const cartTotal = document.getElementById('cart-total');
+const checkoutBtn = document.getElementById('checkout-btn');
+
+const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+cartBadge.textContent = totalItems;
+cartTotal.textContent = '$' + totalPrice.toFixed(2);
+
+if (cart.length === 0) {
+cartItems.innerHTML = '<div class="empty-cart"><p>Your cart is empty</p><div class="empty-cart-icon">🛒</div></div>';
+checkoutBtn.disabled = true;
+} else {
+cartItems.innerHTML = cart.map(item => `
+<div class="cart-item">
+<div class="cart-item-info">
+<div class="cart-item-name">${item.name}</div>
+<div class="cart-item-price">$${item.price.toFixed(2)} each</div>
+</div>
+<div class="cart-item-actions">
+<button class="quantity-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
+<span class="quantity">${item.quantity}</span>
+<button class="quantity-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
+<button class="remove-btn" onclick="removeFromCart(${item.id})">🗑️</button>
+</div>
+</div>
+`).join('');
+checkoutBtn.disabled = false;
+}
+}
+
+function toggleCart() {
+document.getElementById('cart-sidebar').classList.toggle('open');
+}
+
+function openCheckout() {
+document.getElementById('checkout-modal').classList.add('open');
+}
+
+function closeCheckout() {
+document.getElementById('checkout-modal').classList.remove('open');
+}
+
+function toggleAddress() {
+const orderType = document.getElementById('order-type').value;
+const addressGroup = document.getElementById('address-group');
+const addressField = document.getElementById('address');
+if (orderType === 'pickup') {
+addressGroup.style.display = 'none';
+addressField.required = false;
+} else {
+addressGroup.style.display = 'block';
+addressField.required = true;
+}
+}
+
+function showNotification(message) {
+const notification = document.createElement('div');
+notification.className = 'notification';
+notification.textContent = message;
+document.body.appendChild(notification);
+setTimeout(() => notification.remove(), 2000);
+}
+
+document.getElementById('checkout-form').addEventListener('submit', async function(e) {
+e.preventDefault();
+
+const formData = new FormData(this);
+const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+const orderData = {
+customer: {
+name: formData.get('name'),
+phone: formData.get('phone'),
+email: formData.get('email'),
+address: formData.get('address')
+},
+orderType: formData.get('orderType'),
+instructions: formData.get('instructions'),
+items: cart,
+amount: total
+};
+
+try {
+const response = await fetch('/initialize-payment', {
+method: 'POST',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify(orderData)
+});
+
+const result = await response.json();
+
+if (result.success) {
+window.location.href = result.payment_url;
+} else {
+alert('Payment initialization failed: ' + result.message);
+}
+} catch (error) {
+alert('Error: ' + error.message);
+}
+});
+</script>
+</body>
+</html>
